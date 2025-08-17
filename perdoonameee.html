@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>¿Me perdonas, mi vida?</title>
+  <style>
+    :root{
+      --bg:#ffeef3;
+      --card:#ffffff;
+      --accent:#ff4d6d;
+      --accent-2:#ff9eb3;
+      --text:#2b2b2b;
+      --success:#32d296;
+    }
+
+    *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; outline:none}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(circle at 20% 10%, #fff1f6 0%, var(--bg) 40%),
+                  radial-gradient(circle at 80% 90%, #fff 0%, #ffd9e5 50%);
+      font-family: "Poppins", system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--text);
+      overflow:hidden;
+    }
+
+    button {outline:none; -webkit-tap-highlight-color:transparent;}
+
+    .container{
+      height:100%;
+      width:100%;
+      display:grid;
+      place-items:center;
+      position:relative;
+      padding:16px;
+    }
+
+    .card{
+      background:var(--card);
+      width:min(680px, 92vw);
+      border-radius:24px;
+      padding:32px 24px 28px;
+      box-shadow:0 15px 50px rgba(255,77,109,.25), 0 8px 20px rgba(0,0,0,.06);
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .heart{position:absolute; font-size:18px; opacity:.7; animation:float 10s linear infinite; color:var(--accent)}
+    @keyframes float{from{transform:translateY(0) rotate(0)} to{transform:translateY(-120vh) rotate(360deg); opacity:0}}
+
+    .title{font-weight:800; letter-spacing:.5px; font-size: clamp(28px, 6vw, 44px); margin:8px 0 16px; line-height:1.1;}
+
+    .typewriter{display:inline-block; border-right:3px solid var(--accent); white-space:nowrap; overflow:hidden}
+
+    .subtitle{margin:0 auto 12px; max-width:52ch; color:#555}
+
+    .btns{margin-top:18px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+    .btn{
+      position:relative;
+      border:none; cursor:pointer; user-select:none;
+      padding:14px 22px; font-size:18px; font-weight:700;
+      border-radius:999px; transition:transform .1s ease;
+      box-shadow:0 8px 20px rgba(0,0,0,.08);
+    }
+    .btn:active{transform:scale(.98)}
+    .btn.si{background:linear-gradient(135deg, var(--accent) 0%, #ff748c 100%); color:white}
+    .btn.no{background:#f3f4f6; color:#333}
+
+    .playground{position:relative; width:100%; height:220px; margin-top:6px}
+    .fixed-zone{position:absolute; inset:0; display:flex; align-items:center; justify-content:center}
+    .runner{position:absolute}
+
+    .overlay{position:fixed; inset:0; display:none; place-items:center; background:rgba(0,0,0,.35); backdrop-filter: blur(2px);}
+    .overlay.show{display:grid}
+
+    .envelope{position:relative; width:min(380px, 90vw); height:260px; perspective:1200px;}
+    .envelope-body{position:absolute; inset:0; background:linear-gradient(180deg, #fff 0%, #ffe5ea 100%); border-radius:16px; box-shadow:0 15px 40px rgba(0,0,0,.2); overflow:hidden;}
+    .flap{position:absolute; top:0; left:0; right:0; height:55%; background:linear-gradient(180deg, #ff9eb3, #ff6f88); clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top; transform:rotateX(0deg); transition:transform .8s cubic-bezier(.2,.8,.2,1);}
+    .paper{position:absolute; left:8%; right:8%; bottom:12px; height:78%; background:#fff; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.12); transform:translateY(120%); transition: transform .9s cubic-bezier(.2,.8,.2,1) .3s; padding:18px 16px; overflow:auto; line-height:1.35;}
+    .envelope.open .flap{transform:rotateX(-170deg)}
+    .envelope.open .paper{transform:translateY(0)}
+
+    .paper h3{margin:0 0 8px; color:#e63e62}
+    .paper p{margin:8px 0}
+
+    .close{margin-top:14px; display:inline-block; background:var(--success); color:white; padding:10px 16px; border-radius:999px; font-weight:700; border:none; cursor:pointer}
+
+    .mini{margin-top:16px; font-size:13px; color:#777}
+
+    @media (max-width:420px){
+      .playground{height:260px}
+    }
+  </style>
+</head>
+<body>
+  <!-- Música de fondo -->
+  <audio id="bgMusic" autoplay loop playsinline>
+    <source src="tu-cancion.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="container" id="container">
+    <div id="hearts"></div>
+
+    <div class="card" aria-live="polite">
+      <div class="title">
+        <span id="type" class="typewriter" aria-label="¿Me perdonas, mi vida?">¿Me perdonas, mi vida?</span>
+      </div>
+      <p class="subtitle">Prometo ponerle más amor, paciencia y mil besitos más. 💖</p>
+
+      <div class="playground" id="playground">
+        <div class="fixed-zone">
+          <div class="btns">
+            <button class="btn si" id="btnSi" aria-label="Sí, te perdono">Sí 💘</button>
+            <button class="btn no runner" id="btnNo" aria-label="No">No 😜</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mini">Si intentas tocar "No", se escapa... obvio 😅</div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="cartaTitulo">
+    <div class="envelope" id="envelope">
+      <div class="envelope-body">
+        <div class="flap"></div>
+        <div class="paper" tabindex="0">
+          <h3 id="cartaTitulo">Para ti 💌</h3>
+          <p>Amorcito, te amo mucho. Gracias por tu paciencia y por ser mi lugar seguro.</p>
+          <p><em>Poemita para mi princesita bella:</em></p>
+          <p>
+           Sé que a veces te hago enojar,<br>  
+pero tu paciencia conmigo siempre me alegra.<br>  
+Eres mi calma, mi risa, mi tentación,<br>  
+la razón de mi locura y mi corazón.<br>  
+Si me perdonas, prometo ser tu payaso y hacert pasar buenos ratos,<br>  
+porque contigo, hasta cuando te enojas, me siento afotunado de tener a mi lado<br>  
+          </p>
+          <button class="close" id="close">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function typeWriter(){
+      const el = document.getElementById('type');
+      const text = '¿Me perdonas, mi vida?';
+      el.textContent = '';
+      el.style.width = '0ch';
+      let i = 0;
+      const tick = () => {
+        el.textContent += text[i++];
+        el.style.width = 'auto';
+        if(i < text.length) requestAnimationFrame(tick);
+        else el.style.borderRight = '3px solid transparent';
+      };
+      setTimeout(()=>requestAnimationFrame(tick), 400);
+    })();
+
+    (function spawnHearts(){
+      const holder = document.getElementById('hearts');
+      const emojis = ['❤','💗','💖','💘','💝'];
+      function addHeart(){
+        const h = document.createElement('div');
+        h.className = 'heart';
+        h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        h.style.left = Math.random()*100 + 'vw';
+        h.style.bottom = '-40px';
+        h.style.animationDuration = (8 + Math.random()*6) + 's';
+        h.style.fontSize = (14 + Math.random()*18) + 'px';
+        holder.appendChild(h);
+        setTimeout(()=>h.remove(), 14000);
+      }
+      setInterval(addHeart, 900);
+      for(let i=0;i<12;i++) addHeart();
+    })();
+
+    (function runawayNo(){
+      const btnNo = document.getElementById('btnNo');
+      const playground = document.getElementById('playground');
+      requestAnimationFrame(()=>moveAway());
+      function moveAway(){
+        const rect = playground.getBoundingClientRect();
+        const br = btnNo.getBoundingClientRect();
+        const padding = 6;
+        const maxX = rect.width - br.width - padding;
+        const maxY = rect.height - br.height - padding;
+        const x = padding + Math.random()*Math.max(10, maxX);
+        const y = padding + Math.random()*Math.max(10, maxY);
+        btnNo.style.left = x + 'px';
+        btnNo.style.top = y + 'px';
+        btnNo.style.transform = `rotate(${(Math.random()*20-10).toFixed(0)}deg)`;
+      }
+      const instant = () => { moveAway(); };
+      btnNo.addEventListener('mouseenter', instant);
+      btnNo.addEventListener('mousedown', instant);
+      btnNo.addEventListener('touchstart', (e)=>{ e.preventDefault(); instant(); }, {passive:false});
+      playground.addEventListener('mousemove', (e)=>{
+        const br = btnNo.getBoundingClientRect();
+        const dist = Math.hypot(e.clientX - (br.left+br.width/2), e.clientY - (br.top+br.height/2));
+        if(dist < 90) moveAway();
+      });
+    })();
+
+    (function loveLetter(){
+      const btnSi = document.getElementById('btnSi');
+      const overlay = document.getElementById('overlay');
+      const envelope = document.getElementById('envelope');
+      const closeBtn = document.getElementById('close');
+
+      function open(){
+        overlay.classList.add('show');
+        setTimeout(()=> envelope.classList.add('open'), 60);
+        setTimeout(()=>{
+          const paper = envelope.querySelector('.paper');
+          paper.focus();
+        }, 900);
+      }
+      function close(){
+        envelope.classList.remove('open');
+        setTimeout(()=> overlay.classList.remove('show'), 300);
+      }
+
+      btnSi.addEventListener('click', open);
+      closeBtn.addEventListener('click', close);
+      overlay.addEventListener('click', (e)=>{ if(e.target === overlay) close(); });
+      document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape' && overlay.classList.contains('show')) close(); });
+    })();
+  </script>
+</body>
+</html>
